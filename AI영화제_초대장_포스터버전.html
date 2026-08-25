@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBC C&I AI Film Festival 초대장</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #0a0a0f; }
+
+  .scene {
+    width: 100%;
+    min-height: 100vh;
+    background: #0a0a0f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+    font-family: Georgia, serif;
+  }
+
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .star {
+    position: absolute; background: #fff; border-radius: 50%;
+    animation: twinkle var(--dur,3s) ease-in-out infinite;
+    animation-delay: var(--delay,0s); opacity: 0.4;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.2;} 50%{opacity:0.8;} }
+
+  .envelope-wrap {
+    position: relative; z-index: 10; cursor: pointer;
+    transition: transform 0.2s;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .envelope-wrap:hover { transform: scale(1.03); }
+  .envelope-wrap.opening { pointer-events: none; }
+
+  .envelope { width: 280px; position: relative; }
+
+  .env-body {
+    width: 280px; height: 180px;
+    background: linear-gradient(160deg, #1c1c2e 0%, #12121f 100%);
+    border: 1px solid #3a3a5c; border-radius: 6px;
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    gap: 8px; padding-bottom: 26px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+
+  .env-flap {
+    width: 280px; height: 90px;
+    position: absolute; top: 0; left: 0;
+    transform-origin: top center; transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    z-index: 6;
+  }
+  .env-flap-inner {
+    width: 0; height: 0;
+    border-left: 140px solid transparent; border-right: 140px solid transparent;
+    border-top: 90px solid #1c1c2e;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+  }
+  .env-flap.open { transform: rotateX(-180deg); }
+
+  .env-line1 { font-size: 9px; letter-spacing: 3px; color: #5a5a8a; text-transform: uppercase; text-align: center; }
+  .env-line2 { font-size: 13px; letter-spacing: 2px; color: #8a8ab0; font-style: italic; text-align: center; }
+
+  .seal {
+    position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 30px;
+    background: radial-gradient(circle at 35% 30%, #d94a38, #7b1010);
+    border-radius: 50%; border: 1px solid #e05040;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #ffcccc; z-index: 15;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.5), 0 0 10px rgba(192,57,43,0.4), inset 0 1px 2px rgba(255,255,255,0.15);
+    transition: opacity 0.3s; pointer-events: none;
+  }
+  .seal.cracked { opacity: 0; }
+
+  .hint-text {
+    color: #5a5a8a; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    margin-top: 24px; animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+
+  .poster {
+    display: none;
+    width: 300px;
+    background: #0a0a0a;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    z-index: 20;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .poster.show { display: block; }
+
+  .strips {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+    padding-top: 10px;
+  }
+
+  .strip {
+    width: 44px;
+    height: 260px;
+    position: relative;
+    transform-origin: top center;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .strip.show { opacity: 1; animation: sway 4s ease-in-out infinite; }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(1.5deg); }
+  }
+
+  .strip.yellow { background: #e8c840; animation-delay: 0s; margin-right: -6px; z-index: 1; }
+  .strip.red { background: #d8342c; animation-delay: 0.3s; z-index: 2; }
+  .strip.blue { background: #3478c4; animation-delay: 0.6s; margin-left: -6px; z-index: 1; }
+
+  .strip-holes {
+    position: absolute;
+    top: 0; bottom: 0; left: 4px;
+    width: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  .strip-holes.right { left: auto; right: 4px; }
+  .hole { width: 6px; height: 8px; background: #0a0a0a; border-radius: 1px; }
+
+  .reel-wrap {
+    position: absolute;
+    top: 90px; left: 50%;
+    transform: translateX(-50%);
+    width: 76px; height: 76px;
+    z-index: 5;
+  }
+
+  .reel {
+    width: 100%; height: 100%;
+    animation: spin 6s linear infinite;
+  }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .poster-body {
+    padding: 1.4rem 1.3rem 1.6rem;
+    position: relative;
+  }
+
+  .poster-title {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #fff;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .poster-subtitle {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #999;
+    text-transform: uppercase;
+    margin-bottom: 1.1rem;
+  }
+
+  .poster-info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .poster-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: Arial, sans-serif;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .poster-row.visible { opacity: 1; transform: translateY(0); }
+
+  .poster-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #d8342c;
+    font-weight: 700;
+    text-transform: uppercase;
+    min-width: 34px;
+    padding-top: 2px;
+  }
+
+  .poster-value {
+    font-size: 13px;
+    color: #eee;
+    line-height: 1.4;
+  }
+  .poster-value.highlight { color: #e8c840; font-weight: 700; }
+  .poster-value .sub { font-size: 10px; color: #888; }
+
+  .poster-divider {
+    width: 100%; height: 1px;
+    background: #222;
+  }
+
+  .poster-footer {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #222;
+    text-align: center;
+  }
+
+  .poster-footer-text {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    color: #777;
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  .poster-brand {
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #3478c4;
+    letter-spacing: 2px;
+  }
+
+  .close-btn {
+    position: absolute; top: 10px; right: 10px;
+    width: 26px; height: 26px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #333;
+    border-radius: 50%;
+    color: #999; font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-family: sans-serif;
+    z-index: 30;
+  }
+  .close-btn:hover { border-color: #666; color: #fff; }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <div class="stars" id="stars"></div>
+
+  <div class="envelope-wrap" id="envWrap">
+    <div class="envelope">
+      <div class="env-body">
+        <div class="env-line1">MBC C&amp;I · AI Film Festival</div>
+        <div class="env-line2">당신을 초대합니다</div>
+      </div>
+      <div class="env-flap" id="flap">
+        <div class="env-flap-inner"></div>
+      </div>
+      <div class="seal" id="seal">✦</div>
+    </div>
+    <div class="hint-text">tap to open</div>
+  </div>
+
+  <div class="poster" id="poster">
+    <button class="close-btn" id="closeBtn">✕</button>
+    <div class="strips">
+      <div class="strip yellow" id="s1">
+        <div class="strip-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <div class="strip-holes right"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="strip red" id="s2">
+        <div class="strip-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <div class="strip-holes right"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <div class="reel-wrap">
+          <svg class="reel" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#111" stroke-width="6"/>
+            <circle cx="50" cy="50" r="12" fill="#111"/>
+            <circle cx="50" cy="20" r="10" fill="#111"/>
+            <circle cx="76" cy="65" r="10" fill="#111"/>
+            <circle cx="24" cy="65" r="10" fill="#111"/>
+          </svg>
+        </div>
+      </div>
+      <div class="strip blue" id="s3">
+        <div class="strip-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <div class="strip-holes right"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+    <div class="poster-body">
+      <div class="poster-title">스크린에서<br>만나는 AI 영화</div>
+      <div class="poster-subtitle">MBC C&amp;I AMCA · AI Film Festival</div>
+
+      <div class="poster-info">
+        <div class="poster-row" id="r1">
+          <div class="poster-label">일시</div>
+          <div class="poster-value highlight">8월 7일 (목) 13:00 — 14:30</div>
+        </div>
+        <div class="poster-divider"></div>
+        <div class="poster-row" id="r2">
+          <div class="poster-label">장소</div>
+          <div class="poster-value">서울영화센터 <span class="sub">서울 중구 마른내로 38</span></div>
+        </div>
+        <div class="poster-divider"></div>
+        <div class="poster-row" id="r3">
+          <div class="poster-label">주최</div>
+          <div class="poster-value">MBC아카데미</div>
+        </div>
+        <div class="poster-row" id="r4">
+          <div class="poster-label">참여</div>
+          <div class="poster-value" style="font-size:11px;">홍익대학교 AI실감콘텐츠학과<br>김포미디어아트센터</div>
+        </div>
+        <div class="poster-row" id="r5">
+          <div class="poster-label">후원</div>
+          <div class="poster-value" style="font-size:11px;">서울경제진흥원</div>
+        </div>
+      </div>
+
+      <div class="poster-footer">
+        <div class="poster-footer-text">AI로 창작한 단편영화와 미디어아트를<br>극장에서 만나보세요</div>
+        <div class="poster-brand">MBC C&I</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const stars = document.getElementById('stars');
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;--dur:${2+Math.random()*4}s;--delay:${Math.random()*4}s`;
+    stars.appendChild(s);
+  }
+
+  const envWrap = document.getElementById('envWrap');
+  const flap = document.getElementById('flap');
+  const seal = document.getElementById('seal');
+  const poster = document.getElementById('poster');
+  const closeBtn = document.getElementById('closeBtn');
+  const strips = ['s1','s2','s3'];
+  const rows = ['r1','r2','r3','r4','r5'];
+
+  function openEnvelope(){
+    envWrap.classList.add('opening');
+    seal.classList.add('cracked');
+    setTimeout(()=>{ flap.classList.add('open'); }, 200);
+    setTimeout(()=>{
+      envWrap.style.display='none';
+      poster.classList.add('show');
+      strips.forEach((id,i)=>{
+        setTimeout(()=>{
+          const el=document.getElementById(id);
+          if(el) el.classList.add('show');
+        }, i*200);
+      });
+      rows.forEach((id,i)=>{
+        setTimeout(()=>{
+          const el=document.getElementById(id);
+          if(el) el.classList.add('visible');
+        }, 700+i*130);
+      });
+    }, 900);
+  }
+
+  function closeInvitation(){
+    poster.classList.remove('show');
+    envWrap.style.display='';
+    envWrap.classList.remove('opening');
+    flap.classList.remove('open');
+    seal.classList.remove('cracked');
+    strips.forEach(id=>document.getElementById(id).classList.remove('show'));
+    rows.forEach(id=>document.getElementById(id).classList.remove('visible'));
+  }
+
+  envWrap.addEventListener('click', openEnvelope);
+  closeBtn.addEventListener('click', closeInvitation);
+})();
+</script>
+</body>
+</html>
